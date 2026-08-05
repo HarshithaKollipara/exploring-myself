@@ -1,0 +1,84 @@
+import axios from "axios";
+import { getStoredToken, clearStoredToken } from "../context/AuthContext";
+
+// Single Axios instance for all API requests.
+// Uses VITE_API_URL if defined, otherwise falls back to "/api"
+// (which the Vite dev server proxies to the backend on localhost:5000).
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "/api",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Request interceptor: automatically attach the Firebase ID token
+// to every request. No need to pass it manually in each call.
+api.interceptors.request.use(
+  (config) => {
+    const token = getStoredToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor: handle 401/403 gracefully.
+// If a token is invalid/expired, clear it so the user must log in again.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+      clearStoredToken();
+    }
+    return Promise.reject(error);
+  }
+);
+
+/**
+ * GET /api/blogs
+ * Fetches all published blogs (newest first).
+ */
+export const getBlogs = async () => {
+  const { data } = await api.get("/blogs");
+  return data;
+};
+
+/**
+ * GET /api/blogs/:slug
+ * Fetches a single published blog by its slug.
+ */
+export const getBlogBySlug = async (slug) => {
+  const { data } = await api.get(`/blogs/${slug}`);
+  return data;
+};
+
+/**
+ * POST /api/blogs
+ * Creates a new blog. (Admin only)
+ */
+export const createBlog = async (blogData) => {
+  const { data } = await api.post("/blogs", blogData);
+  return data;
+};
+
+/**
+ * PUT /api/blogs/:id
+ * Updates an existing blog by its MongoDB _id. (Admin only)
+ */
+export const updateBlog = async (id, blogData) => {
+  const { data } = await api.put(`/blogs/${id}`, blogData);
+  return data;
+};
+
+/**
+ * DELETE /api/blogs/:id
+ * Deletes a blog by its MongoDB _id. (Admin only)
+ */
+export const deleteBlog = async (id) => {
+  const { data } = await api.delete(`/blogs/${id}`);
+  return data;
+};
+
+export default api;
