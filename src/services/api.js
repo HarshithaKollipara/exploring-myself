@@ -2,10 +2,10 @@ import axios from "axios";
 import { getStoredToken, clearStoredToken } from "../context/AuthContext";
 
 // Single Axios instance for all API requests.
-// Uses VITE_API_URL if defined, otherwise falls back to "/api"
-// (which the Vite dev server proxies to the backend on localhost:5000).
+// Uses VITE_API_URL if defined (set in .env locally and in Vercel env vars),
+// otherwise falls back to the local dev server.
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
   headers: {
     "Content-Type": "application/json",
   },
