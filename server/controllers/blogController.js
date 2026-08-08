@@ -1,5 +1,17 @@
 import Blog from "../models/Blog.js";
 
+const isProduction = () => process.env.NODE_ENV === "production";
+
+/**
+ * Returns a safe error message — generic in production, detailed in dev.
+ */
+const safeError = (error) => {
+  if (isProduction()) {
+    return "Something went wrong on the server.";
+  }
+  return error.message;
+};
+
 /**
  * GET /api/blogs
  * Returns a list of all published blogs, newest first.
@@ -9,7 +21,8 @@ export const getBlogs = async (req, res) => {
     const blogs = await Blog.find({ published: true }).sort({ createdAt: -1 });
     res.status(200).json({ success: true, count: blogs.length, data: blogs });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error(`[BLOG] getBlogs failed: ${error.message}`);
+    res.status(500).json({ success: false, message: safeError(error) });
   }
 };
 
@@ -29,7 +42,8 @@ export const getBlogBySlug = async (req, res) => {
 
     res.status(200).json({ success: true, data: blog });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error(`[BLOG] getBlogBySlug failed: ${error.message}`);
+    res.status(500).json({ success: false, message: safeError(error) });
   }
 };
 
@@ -42,7 +56,8 @@ export const createBlog = async (req, res) => {
     const blog = await Blog.create(req.body);
     res.status(201).json({ success: true, data: blog });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    console.error(`[BLOG] createBlog failed: ${error.message}`);
+    res.status(400).json({ success: false, message: safeError(error) });
   }
 };
 
@@ -65,7 +80,8 @@ export const updateBlog = async (req, res) => {
 
     res.status(200).json({ success: true, data: blog });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    console.error(`[BLOG] updateBlog failed: ${error.message}`);
+    res.status(400).json({ success: false, message: safeError(error) });
   }
 };
 
@@ -85,6 +101,7 @@ export const deleteBlog = async (req, res) => {
 
     res.status(200).json({ success: true, message: "Blog deleted" });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error(`[BLOG] deleteBlog failed: ${error.message}`);
+    res.status(500).json({ success: false, message: safeError(error) });
   }
 };

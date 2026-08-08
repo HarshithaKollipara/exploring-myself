@@ -1,9 +1,9 @@
-# Deployment/API Connection Fix
+# TODO
 
-## Steps
-- [x] 1. Analyze the issue (read api.js, server.js, vite.config.js, .env)
-- [x] 2. Get plan approved
-- [x] 3. Update src/services/api.js fallback to localhost:5000/api
-- [x] 4. Update server/server.js CORS to allow dev + production origins
-- [x] 5. Add VITE_API_URL to .env (not committed to git)
-- [x] 6. Verify changes and report redeploy needs
+## Vercel SPA Routing Fix
+
+- [x] Inspect whether `vercel.json` exists in the project root
+- [x] Update `vercel.json` with `$schema` and SPA rewrite excluding `/api`
+- [x] Run `npm run build`
+- [x] Verify `dist/index.html` exists
+- [x] Provide Git commands to push the change

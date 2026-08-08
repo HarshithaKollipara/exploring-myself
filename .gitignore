@@ -7,12 +7,34 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+
+# Build output
 dist
 dist-ssr
-*.local
+build
+
+# Local env files (never commit real secrets)
 .env
-exploring-myself-firebase-adminsdk-fbsvc-627c974281.json
+.env.*
+!.env.example
+*.local
+
+# Firebase service-account JSON files (NEVER commit these)
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+*service-account*.json
+*serviceAccount*.json
+
+# Credentials / secrets
+credentials
+secrets
+*.pem
+*.key
+*.p12
+*.pfx
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

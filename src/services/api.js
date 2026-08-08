@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getStoredToken, clearStoredToken } from "../context/AuthContext";
+import { auth } from "../firebase";
 
 // Single Axios instance for all API requests.
 // Uses VITE_API_URL if defined (set in .env locally and in Vercel env vars),
@@ -11,11 +12,29 @@ const api = axios.create({
   },
 });
 
-// Request interceptor: automatically attach the Firebase ID token
-// to every request. No need to pass it manually in each call.
+// Request interceptor: automatically attach the Firebase ID token to every
+// request. Instead of reusing a stale stored token, we obtain the CURRENT
+// Firebase ID token via auth.currentUser.getIdToken(). Firebase auto-refreshes
+// an expired token on this call, so protected APIs never receive a stale token.
+// We fall back to the stored token only during the brief auth boot-up window
+// (immediately after a page refresh) before onAuthStateChanged resolves.
 api.interceptors.request.use(
-  (config) => {
-    const token = getStoredToken();
+  async (config) => {
+    let token = null;
+
+    try {
+      if (auth.currentUser) {
+        // Normal getIdToken(): lets Firebase refresh an expired token automatically.
+        token = await auth.currentUser.getIdToken();
+      }
+    } catch (error) {
+      console.warn("Failed to get fresh token, falling back to stored token:", error);
+    }
+
+    if (!token) {
+      token = getStoredToken();
+    }
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
